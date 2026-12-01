@@ -94,7 +94,7 @@ async function audit(page, vp, label) {
 
 for (const W of VIEWPORTS) {
   const ctx = await browser.newContext({ viewport: { width: W, height: 900 }, isMobile: W < 768, hasTouch: W < 768, deviceScaleFactor: 1 });
-  await ctx.addInitScript(() => { try { localStorage.setItem('mathsgr2_welcome_seen', '1'); } catch (e) {} });
+  await ctx.addInitScript(() => { try { localStorage.setItem('mathsgr2_welcome_seen', '1'); localStorage.setItem('gr2_guide_v2', '1'); } catch (e) {} });
   const page = await ctx.newPage();
   page.on('pageerror', e => { if (!CDN_NOISE.test(e.message)) jsErrors.push(W + 'px ' + e.message); });
   page.on('console', m => { if (m.type() === 'error' && !CDN_NOISE.test(m.text())) jsErrors.push(W + 'px ' + m.text()); });
@@ -123,7 +123,7 @@ const THEMES = ['default', 'forest', 'ocean', 'sunset', 'midnight', 'minimal'];
 const flows = [];
 {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
-  await ctx.addInitScript(() => { try { localStorage.setItem('mathsgr2_welcome_seen', '1'); } catch (e) {} });
+  await ctx.addInitScript(() => { try { localStorage.setItem('mathsgr2_welcome_seen', '1'); localStorage.setItem('gr2_guide_v2', '1'); } catch (e) {} });
   const page = await ctx.newPage();
   page.on('pageerror', e => { if (!CDN_NOISE.test(e.message)) jsErrors.push('flow ' + e.message); });
   page.on('console', m => { if (m.type() === 'error' && !CDN_NOISE.test(m.text())) jsErrors.push('flow ' + m.text()); });

@@ -1193,6 +1193,7 @@ function setTheme(theme) {
   // F1 — activer/désactiver la classe theme-light pour le thème clair
   document.body.classList.toggle('theme-light', theme === 'minimal');
   localStorage.setItem('mathsgr2_theme', theme);
+  try { const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', t['--bg-container'] || '#f8f9fb'); } catch (e) {}
   document.querySelectorAll('.theme-btn[onclick^="setTheme"]').forEach(b => b.classList.remove('active'));
   const activeBtn = document.querySelector(`.theme-btn[onclick="setTheme('${theme}')"]`);
   if (activeBtn) activeBtn.classList.add('active');
@@ -2004,7 +2005,7 @@ function drawCompleteSquareGeo(phase) {
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
   const lerp = (a, b, t) => a + (b - a) * t;
-  const BG = getThemeColor('--bg-formula', '#0d1117');
+  const BG = '#111827'; // toujours sombre : les étiquettes de l'animation sont claires (lisibles aussi en thème clair)
   const C_SQ = '#60a5fa', C_SQf = 'rgba(96,165,250,0.28)';
   const C_BAR = '#34d399', C_BARf = 'rgba(52,211,153,0.28)';
   const C_ADD = '#fbbf24', C_ADDf = 'rgba(251,191,36,0.32)';
@@ -2095,10 +2096,10 @@ function drawComboSquare(sq) {
   canvas.width = 300; canvas.height = 300;
   const ctx = canvas.getContext('2d');
   const W = canvas.width, H = canvas.height;
-  ctx.fillStyle = getThemeColor('--bg-formula', '#0d1117'); ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#111827'; ctx.fillRect(0, 0, W, H); // fond toujours sombre (étiquettes claires)
   ctx.lineJoin = 'round';
   const lab = (t, x, y, c, sz) => { ctx.fillStyle = c; ctx.font = 'bold ' + (sz || 14) + 'px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, x, y); };
-  if (!sq || !sq.pic) { lab('…', W / 2, H / 2, getThemeColor('--text-secondary', '#94a3b8'), 22); return; }
+  if (!sq || !sq.pic) { lab('Le dessin arrive', W / 2, H / 2 - 13, '#cbd5e1', 16); lab('à l’étape suivante ▶', W / 2, H / 2 + 13, '#cbd5e1', 16); return; }
 
   if (sq.pic === 'circle') {
     const cx = W / 2, cy = H / 2 + 6, scale = 20, r = 5;
@@ -2158,14 +2159,13 @@ document.addEventListener('keydown', (e) => {
 
 // ── ÉCRAN DE BIENVENUE (1re visite) ──
 (function welcomeScreen() {
-  var KEY = 'mathsgr2_welcome_seen';
+  // (01/12/2026) nouvelle navigation → nouveau guide, revu une fois par tout le monde (nouvelle clé)
+  var KEY = 'gr2_guide_v2';
   var slides = [
-    { emoji: '👋', title: 'Bienvenue sur GR2 Study !', text: 'Ton appli pour réviser toutes tes matières (Maths, Chimie, Bio, Histoire…). 100% gratuit, et ça marche même hors-ligne. Voici comment l’utiliser en 3 étapes 👇' },
-    { emoji: '📚', title: '1️⃣ Choisis ta matière', text: 'Tout en haut, appuie sur le bouton « 📚 Matière ▾ » : la liste s’ouvre (Maths, Chimie, Bio…). Touche celle que tu veux réviser.' },
-    { emoji: '🧭', title: '2️⃣ Navigue avec le menu', text: 'Juste en dessous, le menu est rangé en 3 parties : « 📖 Apprendre » (Synthèse, Cours, Formules), « 🎯 S’entraîner » (Quiz, Flashcards) et « 📊 Suivre » (ta progression).' },
-    { emoji: '🎯', title: '3️⃣ Gagne de l’XP', text: 'Les Quiz et Flashcards te donnent de l’XP → tu montes de niveau et tu débloques des tirages dans l’Arène 🎮. Tu peux aussi installer l’appli sur ton écran d’accueil, comme une vraie appli !' },
-    { emoji: '⚔️', title: '4️⃣ Joue & défie tes amis', text: 'Onglet « 🎮 Arène » : collectionne des cartes (tirages) et fais des combats. Tu peux aussi lancer un « ⚔️ Duel 1v1 » ou un « 🎮 Quiz à plusieurs » : tu crées une partie, tu partages le code à 4 lettres, et l’autre tape « Rejoindre ».' },
-    { emoji: '💡', title: 'Perdu ? Reviens ici quand tu veux', text: 'Tu peux rouvrir ce guide à tout moment avec le bouton « ❓ Comment ça marche ? » en haut de la page. Bonne révision ! 🚀' }
+    { emoji: '👋', title: 'Bienvenue sur GR2 Study !', text: 'Ton appli pour réviser tes cours. Gratuite, et elle marche même sans internet.' },
+    { emoji: '🏠', title: 'L’Accueil', text: 'Choisis ton année et ta matière, puis ce que tu veux faire : apprendre, t’exercer, te tester ou voir les pièges.' },
+    { emoji: '👇', title: 'La barre en bas', text: 'Elle est toujours là : Accueil, Cours, Exos, Tests, et « Plus » pour le reste (Arène, profil, paramètres, aide).' },
+    { emoji: '🎮', title: 'Gagne de l’XP', text: 'Quiz et flashcards te donnent de l’XP et des tirages pour l’Arène. Pour inviter un pote : 📤 Partager, en haut.' }
   ];
   var i = 0;
   function render(ov) {
@@ -4091,7 +4091,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   } catch (_) {}
 
-  const savedTheme   = localStorage.getItem('mathsgr2_theme')   || 'default';
+  // (01/12/2026) Fond clair par défaut pour tout le monde. « default » (sombre) était enregistré
+  // automatiquement au 1er lancement : on le remplace UNE fois ; un thème choisi ensuite est respecté.
+  let savedTheme = localStorage.getItem('mathsgr2_theme');
+  if (localStorage.getItem('gr2_theme_v2') !== '1') {
+    if (!savedTheme || savedTheme === 'default') savedTheme = 'minimal';
+    try { localStorage.setItem('gr2_theme_v2', '1'); } catch (e) {}
+  }
+  savedTheme = savedTheme || 'minimal';
   const savedAnim    = localStorage.getItem('mathsgr2_anim')    || 'normal';
   const savedBg      = localStorage.getItem('mathsgr2_bg')      || 'particles';
   const savedFx      = localStorage.getItem('mathsgr2_flashcard_fx') || '';
@@ -5144,7 +5151,7 @@ function applySubjectAccent() {
 function setAccentMode(mode) {
   localStorage.setItem('mathsgr2_accentmode', mode);
   if (mode === 'auto') applySubjectAccent();
-  else setTheme(localStorage.getItem('mathsgr2_theme') || 'default'); // l'accent suit le thème global choisi
+  else setTheme(localStorage.getItem('mathsgr2_theme') || 'minimal'); // l'accent suit le thème global choisi
   document.querySelectorAll('.theme-btn[onclick^="setAccentMode"]').forEach(function (b) { b.classList.remove('active'); });
   var ab = document.querySelector('.theme-btn[onclick="setAccentMode(\'' + mode + '\')"]');
   if (ab) ab.classList.add('active');
@@ -5194,7 +5201,7 @@ function renderGlossaire() {
     return '<button type="button" class="gloss-card" data-search="' + search + '" data-subj="' + m[0] + '" onclick="openInfoCard(\'' + e.key + '\')" style="border-left:4px solid ' + m[1] + ';">' +
       '<span class="gloss-title">' + e.title + '</span>' +
       (e.sub ? '<span class="gloss-sub">' + e.sub + '</span>' : '') +
-      (m[0] ? '<span class="gloss-tag" style="color:' + m[1] + ';">' + m[0] + '</span>' : '') +
+      (m[0] ? '<span class="gloss-tag" style="--tag:' + m[1] + ';">' + m[0] + '</span>' : '') +
       '</button>';
   }).join('');
   // Puces de filtre par matière (couleur = celle de la matière)
@@ -5325,9 +5332,8 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!go && location.hash) go = location.hash.replace(/^#/, '');
       go = (go || '').replace(/[^a-z0-9]/gi, '');
       var fromLink = !!go;
-      // Pas de lien direct → « Reprendre où j'étais » : on rouvre le dernier onglet.
-      if (!go) go = (savedLast || '').replace(/[^a-z0-9]/gi, '');
-      if (!go || go === 'synthese') return; // synthese = déjà l'écran par défaut
+      // Pas de lien direct → on reste sur l'Accueil (home-nav.js), où « ▶ Reprendre » rouvre le dernier onglet.
+      if (!go || go === 'accueil') return;
       var sec = document.getElementById(go);
       if (sec && sec.classList.contains('section') && typeof showSection === 'function') {
         showSection(go);
@@ -5884,26 +5890,32 @@ function renderProgressCharts() {
     el.id = 'offline-banner';
     el.setAttribute('role', 'status');
     el.setAttribute('aria-live', 'polite');
-    el.style.cssText = 'position:fixed; left:50%; bottom:14px; transform:translateX(-50%) translateY(140%);' +
+    // (01/12/2026) caché par opacité + visibilité (et jamais touchable) : avant, il était seulement « poussé »
+    // vers le bas, ce qui le laissait sur la barre de navigation du bas.
+    el.style.cssText = 'position:fixed; left:50%; bottom:14px; transform:translateX(-50%); width:max-content;' +
       'max-width:92vw; z-index:9998; padding:10px 18px; border-radius:12px; font-size:14px; font-weight:600;' +
-      'box-shadow:0 6px 24px rgba(0,0,0,0.35); transition:transform 0.35s ease, background 0.3s ease;' +
+      'box-shadow:0 6px 24px rgba(0,0,0,0.35); transition:opacity 0.3s ease, visibility 0.3s ease;' +
+      'opacity:0; visibility:hidden; pointer-events:none;' +
       'display:flex; align-items:center; gap:8px; color:#fff;';
     document.body.appendChild(el);
     return el;
   }
   var hideTimer = null;
+  function show(el) { el.style.opacity = '1'; el.style.visibility = 'visible'; }
+  function hide(el) { el.style.opacity = '0'; el.style.visibility = 'hidden'; }
   function setState(online) {
     var el = ensureBanner();
     if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
     if (online) {
-      el.style.background = 'var(--color-parabole, #34d399)';
-      el.textContent = '✅ De retour en ligne — Chat et Classement réactivés.';
-      el.style.transform = 'translateX(-50%) translateY(0)';
-      hideTimer = setTimeout(function () { el.style.transform = 'translateX(-50%) translateY(140%)'; }, 2600);
+      el.style.background = '#047857';
+      el.textContent = '✅ De retour en ligne';
+      show(el);
+      hideTimer = setTimeout(function () { hide(el); }, 2600);
     } else {
-      el.style.background = '#ef4444';
-      el.textContent = '📴 Hors-ligne — tes révisions marchent toujours (le Chat reviendra avec Internet).';
-      el.style.transform = 'translateX(-50%) translateY(0)';
+      el.style.background = '#b91c1c';
+      el.textContent = '📴 Hors-ligne : tes révisions marchent quand même';
+      show(el);
+      hideTimer = setTimeout(function () { hide(el); }, 5000);
     }
   }
   window.addEventListener('offline', function () { setState(false); });

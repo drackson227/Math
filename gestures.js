@@ -63,6 +63,9 @@
 
   function onStart(e) {
     if (!e.touches || e.touches.length !== 1) return;
+    // (01/12/2026) nouvelle navigation (barre en bas + « Plus ») : les glissements depuis les bords sont coupés
+    // (ils ouvraient l'ancien menu à 19 onglets ou les paramètres par accident)
+    if (document.body.classList.contains('hn-on')) { tracking = false; return; }
     var t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now();
     fromLeft = sx <= EDGE;
     fromRight = sx >= window.innerWidth - EDGE;

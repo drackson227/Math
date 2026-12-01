@@ -1021,7 +1021,7 @@
   function head() {
     var cc = claimableCount();
     return '<div class="cb-head">' +
-      '<button class="cb-quit" onclick="showSection(\'synthese\')" title="Revenir à l’étude">← Quitter</button>' +
+      '<button class="cb-quit" onclick="if (window.gr2GoHome) gr2GoHome(); else showSection(\'synthese\')" title="Revenir à l’étude">← Quitter</button>' +
       '<div class="cb-bal"><span title="Tirages">🎟️ <b>' + G.tickets + '</b></span><span title="Poussières (doublons)">✨ <b>' + G.dust + '</b></span><span title="Étage d’arène">🏟️ <b>' + G.stage + '</b></span>' +
         '<button class="cb-bal-btn" onclick="CB.toggleMute()" title="' + (muted ? 'Activer le son' : 'Couper le son') + '" aria-label="Son">' + (muted ? '🔇' : '🔊') + '</button></div>' +
       '<div class="cb-tabs">' +

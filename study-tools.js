@@ -338,8 +338,8 @@
       '<button class="gr2-tool" id="gr2-toc-btn">📑 Sommaire</button>' +
       '<span class="gr2-pill" id="gr2-progress-pill"></span>' +
       '<span class="gr2-spacer"></span>' +
-      '<button class="gr2-tool" id="gr2-course-btn">🎬 Mode cours</button>' +
-      '<button class="gr2-tool" id="gr2-focus-btn">📖 Lecture</button>' +
+      '<button class="gr2-tool" id="gr2-course-btn">🎬 Cours animé</button>' +
+      '<button class="gr2-tool" id="gr2-focus-btn">📖 Sans distraction</button>' +
       '<button class="gr2-tool" id="gr2-hl-btn" aria-pressed="false">🖍️ Surligner</button>' +
       '<span class="gr2-hl-palette" id="gr2-hl-palette" style="display:none;">' + palette +
         '<button class="gr2-sw-clear" id="gr2-hl-clear" title="Effacer tous les surlignages du chapitre">🧽</button>' +

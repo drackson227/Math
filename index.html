@@ -18,7 +18,7 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="GR2 Study — application d'étude multi-matières (Maths, Chimie, Bio…) : cours, formules, méthodes, exercices guidés, flashcards à répétition espacée, quiz, défi du jour et multijoueur.">
-  <meta name="theme-color" content="#0f1117">
+  <meta name="theme-color" content="#f8f9fb">
   <title>GR2 Study — Réviser toutes les matières</title>
   <!-- Partage sur réseaux sociaux (Open Graph + Twitter) -->
   <meta property="og:type" content="website">
@@ -41,7 +41,7 @@
   <link rel="manifest" href="manifest.json">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="GR2 Study">
   <!-- Préconnexions CDN : la poignée de main (DNS+TLS) démarre tout de suite →
        MathJax (604 Ko), GSAP et Supabase arrivent plus vite, surtout sur mobile. -->
@@ -57,6 +57,7 @@
   <link rel="stylesheet" href="study-tools.css">
   <link rel="stylesheet" href="a11y-fixes.css">
   <link rel="stylesheet" href="card-battle.css">
+  <link rel="stylesheet" href="home-nav.css">
   <style>
     /* B7 fix: focus-overlay.show was missing from style.css */
     .focus-mode-overlay.show { display: flex !important; }
@@ -100,6 +101,8 @@
   try { calme = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
   if (!force && (!app || vu || calme)) { el.parentNode.removeChild(el); return; }
   try { sessionStorage.setItem('gr2_intro_vu', '1'); } catch (e) {}
+  // fond clair si le thème est clair (le défaut depuis le 01/12/2026)
+  try { var th = localStorage.getItem('mathsgr2_theme'); if (!th || th === 'minimal' || (th === 'default' && localStorage.getItem('gr2_theme_v2') !== '1')) document.documentElement.classList.add('gi-light'); } catch (e) {}
   el.hidden = false; document.documentElement.classList.add('gi-on');
   var fini = false;
   function fin() {
@@ -131,11 +134,11 @@
   <div class="settings-row">
     <label>🎨 Thème couleur</label>
     <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">
-      <button class="theme-btn active" onclick="setTheme('default')" style="padding:8px 4px; font-size:11px;">🌙 Défaut</button>
+      <button class="theme-btn" onclick="setTheme('default')" style="padding:8px 4px; font-size:11px;">🌙 Sombre</button>
       <button class="theme-btn" onclick="setTheme('forest')"  style="padding:8px 4px; font-size:11px;">🌿 Forêt</button>
       <button class="theme-btn" onclick="setTheme('ocean')"   style="padding:8px 4px; font-size:11px;">🌊 Océan</button>
       <button class="theme-btn" onclick="setTheme('sunset')"  style="padding:8px 4px; font-size:11px;">🌅 Coucher</button>
-      <button class="theme-btn" onclick="setTheme('minimal')" style="padding:8px 4px; font-size:11px;">⚡ Clair</button>
+      <button class="theme-btn active" onclick="setTheme('minimal')" style="padding:8px 4px; font-size:11px;">☀️ Clair</button>
       <button class="theme-btn" onclick="setTheme('midnight')" style="padding:8px 4px; font-size:11px;">🌌 Minuit</button>
     </div>
   </div>
@@ -348,7 +351,7 @@
     <button class="nav-btn" id="nav-extra1" data-extra style="display:none;" onclick="showSection(event,'extra1')">⭐ Extra 1</button>
     <button class="nav-btn" id="nav-extra2" data-extra style="display:none;" onclick="showSection(event,'extra2')">⭐ Extra 2</button>
     <button class="nav-btn" data-math-only onclick="showSection(event,'graphiques')">📊 Graphiques</button>
-    <button class="nav-btn" onclick="showSection(event,'glossaire')">📖 Index des fiches</button>
+    <button class="nav-btn" onclick="showSection(event,'glossaire')">📇 Notions et personnages</button>
   </div>
   <div class="nav-grp">
     <span class="nav-lab">🎯 S'entraîner</span>
@@ -1123,6 +1126,7 @@
   <script src="card-battle.js"></script>
   <script src="bio-cell.js"></script>
   <script src="chem-balancer.js"></script>
+<script src="home-nav.js"></script>
   <!-- PWA : enregistrement du service worker (hors-ligne + installable) -->
   <script>
     if ('serviceWorker' in navigator) {

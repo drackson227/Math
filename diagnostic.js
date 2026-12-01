@@ -64,6 +64,12 @@
   function parseColor(s) {
     if (!s) return null;
     if (s === 'transparent') return { r: 0, g: 0, b: 0, a: 0 };
+    // couleurs calculées par color-mix() : le navigateur les rend en « color(srgb r g b / a) », valeurs de 0 à 1
+    var cm = s.match(/color\(srgb\s+([^)]+)\)/);
+    if (cm) {
+      var q = cm[1].split(/[\s\/]+/).map(parseFloat).filter(function (x) { return !isNaN(x); });
+      return { r: (q[0] || 0) * 255, g: (q[1] || 0) * 255, b: (q[2] || 0) * 255, a: (q[3] == null ? 1 : q[3]) };
+    }
     var m = s.match(/rgba?\(([^)]+)\)/); if (!m) return null;
     var p = m[1].split(/[,\/\s]+/).map(parseFloat).filter(function (x) { return !isNaN(x); });
     return { r: p[0] || 0, g: p[1] || 0, b: p[2] || 0, a: (p[3] == null ? 1 : p[3]) };

@@ -1587,6 +1587,10 @@ html.gi-on, html.gi-on body { overflow: hidden; }
 .gi-name { font-family: 'Poppins', 'Inter', system-ui, sans-serif; font-weight: 800; font-size: 30px; letter-spacing: .5px; color: #e5e7eb; display: flex; }
 .gi-name span { display: inline-block; opacity: 0; animation: giLetter .3s calc(.95s + var(--i) * 30ms) cubic-bezier(.2,.8,.2,1) forwards; }
 .gi-name span:nth-child(-n+3) { color: #c4b5fd; }
+html.gi-light #gr2-intro { background: #f8f9fb; }
+html.gi-light .gi-name { color: #1a202c; }
+html.gi-light .gi-name span:nth-child(-n+3) { color: #6d28d9; }
+html.gi-light .gi-logo { filter: drop-shadow(0 10px 24px rgba(124,58,237,.22)); }
 @keyframes giPop { from { transform: scale(0) rotate(-14deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
 @keyframes giDraw { to { stroke-dashoffset: 0; } }
 @keyframes giDrop {

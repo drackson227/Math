@@ -455,7 +455,8 @@ body.arene-on #arene {
 
 /* ---------- responsive ---------- */
 @media (max-width: 560px) {
-  .cb-tabs { width: 100%; justify-content: center; }
+  .cb-tabs { width: 100%; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+  .cb-tabs > * { flex: 1 0 auto; }
   .cb-fighter .cb-emoji { font-size: 50px; } .cb-fighter { padding: 11px 7px 14px; }
   .cb-portal { width: 128px; height: 128px; } .cb-core { font-size: 60px; }
   .cb-pcard .cb-emoji { font-size: 48px; } .cb-grid { grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); }
