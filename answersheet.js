@@ -14,6 +14,8 @@
     if (raw == null) return null;
     var e = String(raw).trim();
     if (!e) return null;
+    // (01/12/2026) au téléphone il n'y a ni π ni √ : on accepte « pi », « racine », « sqrt »
+    e = e.replace(/pi/gi, 'π').replace(/(racine|sqrt|rac)\s*/gi, '√');
     e = e.replace(/√/g, 'Math.sqrt').replace(/π/g, 'Math.PI')
          .replace(/\^/g, '**').replace(/×/g, '*').replace(/÷/g, '/')
          .replace(/−/g, '-').replace(/,/g, '.');
@@ -57,6 +59,45 @@
     var used = new Array(a.length).fill(false);
     return b.every(function (bn) {
       for (var i = 0; i < a.length; i++) { if (!used[i] && approxEqLoose(a[i], bn)) { used[i] = true; return true; } }
+      return false;
+    });
+  }
+
+  // Réponse finale par VALEURS (01/12/2026, Maths 5e) : quand l'exercice donne ses valeurs
+  // attendues (opts.values), on CALCULE chaque morceau tapé par l'élève (π, fractions, √, « ± »
+  // donne les deux signes) au lieu de seulement lire les chiffres. « 12π » ne passe plus pour π/12.
+  function studentValues(str) {
+    var out = [];
+    String(str || '').replace(/−/g, '-').replace(/pi/gi, 'π').replace(/(racine|sqrt|rac)\s*/gi, '√')
+      .split(/;|\n|\s+ou\s+|\s+et\s+|,(?!\d)|(?<!\d),|\s+(?=[A-Za-zωφΔ][\w₀-₉]*\s*[=≈])/)
+      .forEach(function (piece) {
+        var p = piece.trim(); if (!p) return;
+        var eq = Math.max(p.lastIndexOf('='), p.lastIndexOf('≈'));
+        if (eq >= 0) p = p.slice(eq + 1).trim();
+        p = p.replace(/^[≈~]\s*/, '').replace(/\s*[A-Za-zÀ-ÖØ-öø-ÿ€°].*$/, '').trim();   // unités : € cm g rad/s… (garde × et ÷)
+        p = p.replace(/(\d)\s+(?=\d{3}\b)/g, '$1').replace(/(\d),(\d)/g, '$1.$2');  // 1 234,5 → 1234.5
+        var pm = p.charAt(0) === '±'; if (pm) p = p.slice(1).trim();
+        var e = p.replace(/√\s*(\d+(?:\.\d+)?)/g, '√($1)')                         // √3 → √(3)
+          .replace(/(\d|\))\s*(π|√|\()/g, '$1*$2').replace(/π\s*(\d|\()/g, 'π*$1');
+        var v = evalExpr(e);
+        if (v === null) { numbersOf(p).forEach(function (n) { out.push(n); if (pm) out.push(-n); }); return; }
+        out.push(v); if (pm) out.push(-v);
+      });
+    return out;
+  }
+  // mod (optionnel) : un angle est juste « à un tour près » (ex. 11π/6 pour −π/6 avec mod = 2π)
+  function valuesMatch(student, values, mod) {
+    var a = studentValues(student);
+    if (!values || !values.length || a.length < values.length) return false;
+    var same = function (x, y) {
+      if (approxEqLoose(x, y)) return true;
+      if (!mod) return false;
+      var r = ((x - y) % mod + mod) % mod;
+      return approxEqLoose(r, 0) || approxEqLoose(r, mod);
+    };
+    var used = new Array(a.length).fill(false);
+    return values.every(function (bn) {
+      for (var i = 0; i < a.length; i++) { if (!used[i] && same(a[i], bn)) { used[i] = true; return true; } }
       return false;
     });
   }
@@ -191,11 +232,29 @@
       fin.appendChild(lab); fin.appendChild(finp); fin.appendChild(fst);
       finp.addEventListener('input', function () {
         if (finp.value.trim() === '') { fst.textContent = ''; fin.dataset.st = ''; return; }
-        var m = finalMatches(finp.value, opts.answer);
+        var m = opts.values ? valuesMatch(finp.value, opts.values, opts.mod) : finalMatches(finp.value, opts.answer);
         if (m === true) { fst.textContent = '✓ Correct !'; fin.dataset.st = 'ok'; }
         else { fst.textContent = '✗ pas encore'; fin.dataset.st = 'wrong'; }
       });
       container.appendChild(fin);
+      // (01/12/2026) touches π √ ± … pour la réponse finale (le clavier du téléphone ne les a pas)
+      if (opts.symbols) {
+        var keys = document.createElement('div'); keys.className = 'ansheet-final-keys';
+        ['π', '√(', '±', '/', '(', ')', ';'].forEach(function (s) {
+          var k = document.createElement('button'); k.type = 'button'; k.className = 'ansheet-key'; k.textContent = s;
+          k.setAttribute('aria-label', 'Ajouter ' + s);
+          k.addEventListener('mousedown', function (e) { e.preventDefault(); });
+          k.addEventListener('click', function () {
+            var st = finp.selectionStart != null ? finp.selectionStart : finp.value.length, en = finp.selectionEnd != null ? finp.selectionEnd : st;
+            var ins = s === ';' ? ' ; ' : s;
+            finp.value = finp.value.slice(0, st) + ins + finp.value.slice(en);
+            try { finp.setSelectionRange(st + ins.length, st + ins.length); } catch (_) {}
+            finp.dispatchEvent(new Event('input'));
+          });
+          keys.appendChild(k);
+        });
+        container.appendChild(keys);
+      }
     }
   }
 
@@ -254,7 +313,7 @@
   }
   window.mountAnswerSheets = mountAll;
 
-  window.AnswerSheet = { mount: mount, checkLine: checkLine, evalExpr: evalExpr, finalMatches: finalMatches, mountAll: mountAll };
+  window.AnswerSheet = { mount: mount, checkLine: checkLine, evalExpr: evalExpr, finalMatches: finalMatches, valuesMatch: valuesMatch, mountAll: mountAll };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildTool);
   else buildTool();

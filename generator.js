@@ -122,6 +122,12 @@
     { id: 'pente', label: '📈 Pente' }
   ];
 
+  // Banques d'exercices par matière : chaque matière peut ajouter la sienne
+  // (ex. subject-maths5.js → GEN_BANKS.maths5). Repli sur les maths de 4e.
+  window.GEN_BANKS = window.GEN_BANKS || {};
+  window.GEN_BANKS.maths = { types: TYPES, gen: GEN };
+  function bank() { return window.GEN_BANKS[window.currentSubject] || window.GEN_BANKS.maths; }
+
   var currentType = 'random';
   var current = null;
 
@@ -136,8 +142,9 @@
   window.genNew = function () {
     var out = document.getElementById('gen-output');
     if (!out) return;
-    var typeId = currentType === 'random' ? pick(TYPES).id : currentType;
-    current = GEN[typeId]();
+    var b = bank();
+    var typeId = currentType === 'random' ? pick(b.types).id : currentType;
+    current = b.gen[typeId]();
     out.innerHTML =
       '<div class="gen-card">' +
         '<div class="gen-tag">' + (current.title) + '</div>' +
@@ -147,7 +154,8 @@
         '<div id="gen-solution" class="gen-solution" hidden></div>' +
       '</div>';
     var sheetEl = out.querySelector('.gen-sheet');
-    if (sheetEl && window.AnswerSheet) window.AnswerSheet.mount(sheetEl, { answer: current.answer });
+    // values (si la banque les donne) : la feuille compare des valeurs calculées (π, ±…)
+    if (sheetEl && window.AnswerSheet) window.AnswerSheet.mount(sheetEl, { answer: current.answer, values: current.values, mod: current.mod, symbols: !!current.values });
     if (typeof safeMathJax === 'function') safeMathJax([out]);
   };
 
@@ -172,15 +180,20 @@
     bar.dataset.ready = '1';
     bar.innerHTML =
       '<button type="button" class="gen-chip on" data-t="random" onclick="genSetType(\'random\')">🎲 Aléatoire</button>' +
-      TYPES.map(function (t) {
+      bank().types.map(function (t) {
         return '<button type="button" class="gen-chip" data-t="' + t.id + '" onclick="genSetType(\'' + t.id + '\')">' + t.label + '</button>';
       }).join('');
   }
 
   function init() {
-    if (!document.getElementById('gen-output')) return;
+    var out = document.getElementById('gen-output');
+    if (!out) return;
+    // type choisi absent de la banque de cette matière → aléatoire
+    var known = bank().types.some(function (t) { return t.id === currentType; });
+    if (!known) currentType = 'random';
     mountChips();
-    if (!current) window.genNew();
+    // après un changement de matière, la zone est vide : on génère un exercice
+    if (!current || !out.innerHTML.trim()) window.genNew();
   }
   // Exposé pour re-monter le générateur après une bascule de matière (subjects.js).
   window.genInit = init;

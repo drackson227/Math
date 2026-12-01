@@ -1499,3 +1499,137 @@ body.theme-light code { color: #6b21a8; }
     min-width: 44px; min-height: 40px; padding: 8px 11px; font-size: 18px; line-height: 1;
   }
 }
+
+/* ═══════════ ANNÉE 4ᵉ / 5ᵉ + MATHS 5ᵉ (subject-maths5.js) ═══════════ */
+.year-bar { display: flex; justify-content: center; gap: 8px; margin: 0 0 .9rem; }
+.year-btn { min-height: 40px; padding: 8px 18px; border-radius: 999px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-secondary); font-size: 14px; font-weight: 800; cursor: pointer; }
+.year-btn:hover { color: var(--text-primary); border-color: var(--text-secondary); }
+.year-btn.on { background: var(--text-primary); color: var(--bg-main); border-color: transparent; }
+.subj-btn[data-subj="maths5"].on { background: linear-gradient(135deg,#38bdf8,#0284c7); border-color:#38bdf8; color:#04202e; }
+.subj-btn[data-subj="maths5"]:hover { border-color:#38bdf8; color:#7dd3fc; }
+
+.m5 .m5-h3 { font-size: 20px; font-weight: 800; color: var(--text-primary); margin: 1.6rem 0 .8rem; }
+.m5 .formula-main { font-size: 18px; padding: 1rem 1.2rem; }
+.m5-legend { display: flex; flex-wrap: wrap; gap: 8px; margin: .6rem 0; }
+.m5-chip { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 14px; border: 1px solid currentColor; background: var(--bg-card); }
+.m5-A { color: #fca5a5; } .m5-W { color: #6ee7b7; } .m5-P { color: #c4b5fd; } .m5-d { color: #93c5fd; }
+body.theme-light .m5-A { color: #b91c1c; } body.theme-light .m5-W { color: #047857; }
+body.theme-light .m5-P { color: #6d28d9; } body.theme-light .m5-d { color: #1d4ed8; }
+.m5-tip { background: rgba(56,189,248,.10); border: 1px solid rgba(56,189,248,.35); border-radius: 12px; padding: .7rem 1rem; line-height: 1.8; }
+.m5-astuce { display: inline-block; font-size: 12px; font-weight: 800; padding: 1px 8px; border-radius: 999px; background: rgba(251,191,36,.16); color: #fcd34d; margin-right: 4px; }
+body.theme-light .m5-astuce { color: #92400e; }
+.m5-card-ar { border-left: 4px solid #93c5fd; } .m5-card-geo { border-left: 4px solid #6ee7b7; }
+.m5 .card p { margin: .35rem 0; line-height: 1.8; }
+.m5 .card { padding: 1.2rem; }
+.m5-graphs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; margin: .8rem 0; }
+.m5-graph { margin: 0; }
+.m5-graph figcaption { font-size: 14px; color: var(--text-secondary); margin-top: 6px; line-height: 1.6; }
+.m5-graph figcaption strong { color: var(--text-primary); }
+/* Méthodes : cartes « tu as… » */
+.m5-met { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+.m5-mcard { background: var(--bg-card); border: 1px solid var(--border-subtle); border-top: 4px solid #9ca3af; border-radius: 14px; padding: .9rem 1rem; min-width: 0; }
+.m5-k-ar { border-top-color: #93c5fd; } .m5-k-geo { border-top-color: #6ee7b7; }
+.m5-mt { font-weight: 800; font-size: 17px; color: var(--text-primary); }
+.m5-has { font-size: 14px; color: var(--text-secondary); margin: 2px 0 4px; }
+.m5-mfx { overflow-x: auto; overflow-y: hidden; }
+.m5-msub { font-size: 14px; color: var(--text-secondary); }
+.m5-ref { font-size: 13px; color: var(--text-secondary); margin-top: 6px; font-style: italic; }
+/* Exercices */
+.m5-ex { border: 1px solid var(--border-subtle); border-radius: 14px; background: var(--bg-card); margin: .6rem 0; }
+.m5-ex > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 12px; padding: 10px 14px; min-height: 48px; font-weight: 700; color: var(--text-primary); }
+.m5-ex > summary::-webkit-details-marker { display: none; }
+.m5-ex > summary::after { content: '▾'; margin-left: auto; color: var(--text-secondary); }
+.m5-ex[open] > summary::after { content: '▴'; }
+.m5-num { display: inline-grid; place-items: center; min-width: 32px; height: 32px; padding: 0 4px; border-radius: 999px; background: var(--color-nav); color: #0b1020; font-weight: 800; font-size: 14px; flex: 0 0 auto; }
+.m5-exb { padding: 0 14px 14px; }
+.m5-en { line-height: 1.9; }
+.m5-en p, .m5-sol p { margin: .35rem 0; }
+.m5-hint, .m5-sol { margin-top: .6rem; border-radius: 12px; border: 1px dashed var(--border-subtle); padding: 0 .9rem; }
+.m5-hint > summary, .m5-sol > summary { cursor: pointer; font-weight: 700; color: var(--text-primary); min-height: 44px; display: flex; align-items: center; }
+.m5-hint[open], .m5-sol[open] { padding-bottom: .6rem; }
+.m5-sol[open] { border-style: solid; }
+.m5 .m5-l { margin: .2rem 0; line-height: 1.9; }
+.m5 .m5-l + .m5-l { padding-left: .2rem; }
+.m5 .rep { font-weight: 800; color: #6ee7b7; background: rgba(52,211,153,.12); border-radius: 6px; padding: 0 5px; }
+body.theme-light .m5 .rep { color: #047857; }
+.m5 .no { text-decoration: line-through; color: #fca5a5; }
+body.theme-light .m5 .no { color: #b91c1c; }
+.m5 .warn { background: rgba(251,191,36,.12); border: 1px solid rgba(251,191,36,.4); border-radius: 10px; padding: .55rem .8rem; }
+.m5-shot { margin: .7rem 0; background: #fff; border-radius: 12px; padding: 6px; border: 1px solid var(--border-subtle); }
+.m5-shot img { display: block; width: 100%; height: auto; }
+.m5-shot.mid { max-width: 380px; }
+.m5-shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 10px; align-items: start; }
+.m5-shots .m5-shot { margin: 0; }
+/* Erreurs */
+.m5-traps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 10px; }
+.m5-trap { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: .7rem 1rem; }
+.m5-trap p { margin: .25rem 0; line-height: 1.8; }
+.m5-bad { color: var(--text-secondary); }
+.m5-good { color: var(--text-primary); font-weight: 600; }
+.m5 mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+@media (max-width: 600px) {
+  .m5 .formula-main { font-size: 17px; padding: .7rem .5rem; margin: 1rem 0; }
+  .m5-exb { padding: 0 10px 12px; }
+}
+
+/* ═══════════ ANIMATION D'OUVERTURE DE L'APPLI (01/12/2026) — le logo se dessine ═══════════ */
+#gr2-intro { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; background: #0f1117; cursor: pointer; transition: opacity .3s ease, transform .3s ease; }
+#gr2-intro[hidden] { display: none; }
+html.gi-on, html.gi-on body { overflow: hidden; }
+#gr2-intro.gi-out { opacity: 0; transform: scale(1.05); pointer-events: none; }
+.gi-box { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.gi-logo { overflow: visible; filter: drop-shadow(0 10px 30px rgba(124,58,237,.35)); }
+.gi-sq { transform-box: fill-box; transform-origin: center; animation: giPop .42s cubic-bezier(.34,1.56,.64,1) both; }
+.gi-base, .gi-arc { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.gi-base { animation: giDraw .25s .3s ease-out forwards; }
+.gi-arc { animation: giDraw .5s .4s cubic-bezier(.65,0,.35,1) forwards; }
+.gi-dot { transform-box: fill-box; transform-origin: center bottom; opacity: 0; animation: giDrop .45s .85s cubic-bezier(.33,0,.67,1) forwards; }
+.gi-name { font-family: 'Poppins', 'Inter', system-ui, sans-serif; font-weight: 800; font-size: 30px; letter-spacing: .5px; color: #e5e7eb; display: flex; }
+.gi-name span { display: inline-block; opacity: 0; animation: giLetter .3s calc(.95s + var(--i) * 30ms) cubic-bezier(.2,.8,.2,1) forwards; }
+.gi-name span:nth-child(-n+3) { color: #c4b5fd; }
+@keyframes giPop { from { transform: scale(0) rotate(-14deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+@keyframes giDraw { to { stroke-dashoffset: 0; } }
+@keyframes giDrop {
+  0% { transform: translateY(-46px); opacity: 0; }
+  45% { transform: translateY(0) scale(1.15, .8); opacity: 1; }
+  65% { transform: translateY(-9px) scale(.95, 1.05); opacity: 1; }
+  85% { transform: translateY(0) scale(1.05, .95); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes giLetter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* Maths 5ᵉ — corrections après critique (01/12/2026) */
+.m5 .rep { white-space: nowrap; }
+.m5 .formula-box h3 { text-transform: none; }   /* q ≠ Q, φ ≠ Φ : garder la casse des lettres maths */
+.m5-exbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: .4rem 0 .6rem; color: var(--text-secondary); font-size: 15px; }
+.m5-exbar b { color: var(--text-primary); }
+.m5-b-ko, .m5-mark button { min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-primary); font-weight: 700; font-size: 14px; cursor: pointer; }
+.m5-b-ko.on { background: var(--text-primary); color: var(--bg-main); }
+.m5-mark { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: .8rem; color: var(--text-secondary); font-size: 14px; }
+.m5-ex[data-st="ok"] .m5-num { background: #34d399; color: #04221a; }
+.m5-ex[data-st="ko"] .m5-num { background: #f87171; color: #2a0a0a; }
+.m5-ex[data-st="ok"] .m5-mark [data-m5m="ok"] { background: rgba(52,211,153,.18); border-color: #34d399; }
+.m5-ex[data-st="ko"] .m5-mark [data-m5m="ko"] { background: rgba(248,113,113,.18); border-color: #f87171; }
+.m5-seul-ko .m5-ex:not([data-st="ko"]) { display: none; }
+.m5-ko-vide { color: var(--text-secondary); text-align: center; padding: 1rem; }
+
+/* Maths 5ᵉ — trigonométrie UAA5 (01/12/2026) */
+.m5-tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: .6rem 0; }
+.m5-tablewrap .compare-table { margin: 0; }
+.m5-tvp td, .m5-tvp th, .m5-carac td, .m5-carac th { text-align: center; white-space: nowrap; }
+.m5-carac td, .m5-carac th { padding: .45rem .4rem; font-size: 13px; }
+.m5-quad { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-width: 320px; margin: .6rem auto; text-align: center; }
+.m5-quad > div { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 10px; padding: .5rem; color: var(--text-primary); }
+.m5-shot figcaption { text-align: center; color: #374151; font-weight: 700; font-size: 14px; margin-top: 4px; }
+.m5 .card h3 { text-transform: none; }
+/* Maths 5ᵉ — 2ᵉ critique (01/12/2026) */
+.m5 .rep { display: inline-block; white-space: normal; max-width: 100%; line-height: 1.5; }
+.m5 .gen-chips { max-height: 150px; overflow-y: auto; padding-right: 4px; }
+.ansheet-final-keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.ansheet-final-keys .ansheet-key { min-width: 44px; min-height: 40px; font-size: 17px; }
+.m5-shot img { cursor: zoom-in; }
+.img-modal.m5-zoom .img-modal-box { max-width: 100vw; }
+.img-modal.m5-zoom #imgModalImg { width: auto; max-width: none; height: auto; max-height: none; min-width: 640px; background: #fff; }
+.img-modal.m5-zoom .img-modal-box { overflow-x: auto; }
+.m5-sin7 td { padding: .45rem .5rem; vertical-align: middle; }
+.m5-sin7 td:first-child { white-space: nowrap; }

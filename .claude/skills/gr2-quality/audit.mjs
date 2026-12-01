@@ -36,7 +36,7 @@ const opts = { headless: true };
 if (process.env.PW_CHROME) opts.executablePath = process.env.PW_CHROME;
 const VIEWPORTS = process.env.PW_WIDTH ? [parseInt(process.env.PW_WIDTH, 10)] : [390, 1100];
 
-const SUBJECTS = ['maths', 'francais', 'anglais', 'histoire', 'geo', 'chimie', 'bio', 'eco', 'neerlandais'];
+const SUBJECTS = ['maths', 'francais', 'anglais', 'histoire', 'geo', 'chimie', 'bio', 'eco', 'neerlandais', 'maths5'];
 const SECTIONS = ['synthese', 'formules', 'methodes', 'exercices', 'erreurs'];
 const APP_SECTIONS = ['quiz', 'flashcards', 'profil', 'progression', 'glossaire', 'mesexos', 'memoformules', 'journal', 'notes', 'graphiques'];
 

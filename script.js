@@ -5120,7 +5120,8 @@ document.addEventListener('keydown', function (e) {
 /* ════════════ Couleur d'accent par matière (défaut, modifiable dans les paramètres) ════════════ */
 window.SUBJECT_ACCENTS = {
   maths: '#a78bfa', histoire: '#fbbf24', bio: '#34d399', geo: '#2dd4bf',
-  francais: '#f472b6', anglais: '#818cf8', chimie: '#c084fc', eco: '#fbbf24', neerlandais: '#fb923c'
+  francais: '#f472b6', anglais: '#818cf8', chimie: '#c084fc', eco: '#fbbf24', neerlandais: '#fb923c',
+  maths5: '#38bdf8'
 };
 function hexToRgb(h) {
   h = String(h).replace('#', '');

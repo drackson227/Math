@@ -21,6 +21,10 @@
   };
 
   window.currentSubject = 'maths';
+  // (01/12/2026) Année scolaire affichée (4 = l'année 2025-2026, 5 = l'année 2026-2027). Une matière sans
+  // « year » appartient à la 4e. La barre des matières ne montre que celles de l'année choisie.
+  window.currentYear = 5;
+  function yearOf(key) { var s = window.SUBJECTS[key]; return (s && s.year) || 4; }
   var loaded = 'maths';            // matière dont le contenu est actuellement dans le DOM
   var mathsSnapshot = null;        // sauvegarde du contenu maths (capturée au 1er init)
   var SECTION_IDS = ['synthese', 'cours', 'formules', 'methodes', 'exercices', 'erreurs'];
@@ -212,8 +216,11 @@
     // matière sans contenu → écran « en préparation »
     if (!s.ready) { showPrep(key); return; }
 
+    // matière d'une autre année (ex. lien depuis la recherche) → on bascule l'année aussi
+    if (yearOf(key) !== window.currentYear) window.setYear(yearOf(key), true);
+
     window.currentSubject = key;
-    try { localStorage.setItem('gr2_subject', key); } catch (_) {}
+    try { localStorage.setItem('gr2_subject', key); localStorage.setItem('gr2_subject_y' + yearOf(key), key); } catch (_) {}
     hidePrep();
 
     // en-tête (sous-titre + badge « validé par le prof » réservé aux maths)
@@ -248,11 +255,53 @@
     try { if (typeof window.creRefreshLists === 'function') window.creRefreshLists(); } catch (_) {}
   };
 
+  // Première matière prête d'une année (dans l'ordre de la barre)
+  function firstOfYear(y) {
+    var btns = document.querySelectorAll('.subj-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var k = btns[i].dataset.subj, s = window.SUBJECTS[k];
+      if (s && s.ready && yearOf(k) === y) return k;
+    }
+    return y === 4 ? 'maths' : null;
+  }
+  function savedOfYear(y) {
+    // dernière matière de cette année, sinon l'ancienne clé gr2_subject (avant les années)
+    var cands = [];
+    try { cands = [localStorage.getItem('gr2_subject_y' + y), localStorage.getItem('gr2_subject')]; } catch (_) {}
+    for (var i = 0; i < cands.length; i++) {
+      var k = cands[i], s = k && window.SUBJECTS[k];
+      if (s && s.ready && yearOf(k) === y) return k;
+    }
+    return firstOfYear(y);
+  }
+
+  // (01/12/2026) Choisir l'année : n'affiche que ses matières ; ouvre la dernière matière utilisée de cette année.
+  // silent = true → ne change pas la matière (appelé depuis setSubject).
+  window.setYear = function (y, silent) {
+    y = (+y === 4) ? 4 : 5;
+    window.currentYear = y;
+    try { localStorage.setItem('gr2_year', String(y)); } catch (_) {}
+    Array.prototype.forEach.call(document.querySelectorAll('.year-btn'), function (b) {
+      var on = +b.dataset.year === y;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.subj-btn'), function (b) {
+      b.style.display = (yearOf(b.dataset.subj) === y) ? '' : 'none';
+    });
+    if (!silent && yearOf(window.currentSubject) !== y) {
+      var k = savedOfYear(y);
+      if (k) window.setSubject(k);
+    }
+  };
+
   function init() {
     snapshotMaths();
-    var saved = 'maths';
-    try { saved = localStorage.getItem('gr2_subject') || 'maths'; } catch (_) {}
-    if (!window.SUBJECTS[saved] || !window.SUBJECTS[saved].ready) saved = 'maths';
+    var y = 5;
+    try { y = +(localStorage.getItem('gr2_year') || 5); } catch (_) {}
+    if (y !== 4 || !firstOfYear(4)) y = firstOfYear(5) ? 5 : 4;
+    var saved = savedOfYear(y) || 'maths';
+    window.setYear(yearOf(saved), true);
     window.setSubject(saved);
   }
 

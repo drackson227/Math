@@ -76,6 +76,40 @@
   <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-svg.js"></script>
 </head>
 <body>
+<!-- Animation d'ouverture de l'appli installée (01/12/2026, demande de Drackson) : le logo se dessine.
+     Seulement en mode appli (écran d'accueil), une fois par lancement, jamais si « réduire les animations ».
+     Un tap la passe. Pour la voir dans le navigateur : ajouter ?intro=1 à l'adresse. -->
+<div id="gr2-intro" aria-hidden="true" hidden>
+  <div class="gi-box">
+    <svg class="gi-logo" viewBox="0 0 120 120" width="132" height="132">
+      <defs><linearGradient id="giGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#60a5fa"/></linearGradient></defs>
+      <rect class="gi-sq" x="10" y="10" width="100" height="100" rx="28" fill="url(#giGrad)"/>
+      <line class="gi-base" x1="28" y1="86" x2="92" y2="86" stroke="rgba(255,255,255,0.5)" stroke-width="3" pathLength="1"/>
+      <path class="gi-arc" d="M 32 86 Q 60 28 88 86" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" pathLength="1"/>
+      <circle class="gi-dot" cx="60" cy="51" r="6" fill="#ffffff"/>
+    </svg>
+    <div class="gi-name"><span style="--i:0">G</span><span style="--i:1">R</span><span style="--i:2">2</span><span style="--i:3">&nbsp;</span><span style="--i:4">S</span><span style="--i:5">t</span><span style="--i:6">u</span><span style="--i:7">d</span><span style="--i:8">y</span></div>
+  </div>
+</div>
+<script>
+(function () {
+  var el = document.getElementById('gr2-intro'); if (!el) return;
+  var force = /[?&]intro=1/.test(location.search), app = false, vu = false, calme = false;
+  try { app = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch (e) {}
+  try { vu = sessionStorage.getItem('gr2_intro_vu') === '1'; } catch (e) {}
+  try { calme = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  if (!force && (!app || vu || calme)) { el.parentNode.removeChild(el); return; }
+  try { sessionStorage.setItem('gr2_intro_vu', '1'); } catch (e) {}
+  el.hidden = false; document.documentElement.classList.add('gi-on');
+  var fini = false;
+  function fin() {
+    if (fini) return; fini = true; el.classList.add('gi-out');
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); document.documentElement.classList.remove('gi-on'); }, 320);
+  }
+  el.addEventListener('click', fin);
+  setTimeout(fin, 1650);
+})();
+</script>
 <noscript>
   <div style="max-width:560px; margin:14vh auto; padding:2rem; text-align:center; font-family:system-ui,sans-serif; color:#e5e7eb; background:#161922; border:1px solid #2a2f3a; border-radius:16px;">
     <div style="font-size:44px;">📚</div>
@@ -285,8 +319,13 @@
     <button id="help-btn" type="button" onclick="showWelcome(true)" aria-label="Aide : comment utiliser le site" title="Revoir le guide d'utilisation" style="display:inline-flex; align-items:center; gap:7px; min-height:40px; padding:8px 16px; border-radius:999px; cursor:pointer; font-size:13px; font-weight:700; color:#fff; border:1px solid var(--color-nav); background:linear-gradient(135deg, var(--color-nav), #7c3aed); box-shadow:0 4px 14px rgba(0,0,0,0.25);">❓ Comment ça marche&nbsp;?</button>
   </div>
 </div>
+<div id="year-bar" class="year-bar" role="navigation" aria-label="Choisir l'année">
+  <button type="button" class="year-btn on" data-year="5" aria-pressed="true" onclick="setYear(5)">5e année</button>
+  <button type="button" class="year-btn" data-year="4" aria-pressed="false" onclick="setYear(4)">4e année</button>
+</div>
 <button id="subj-fold" class="subj-fold" onclick="toggleSubjectBar()" aria-expanded="false" aria-controls="subject-bar">📚 Matière ▾</button>
 <div id="subject-bar" class="subject-bar" role="navigation" aria-label="Choisir une matière">
+  <button class="subj-btn" data-subj="maths5" onclick="setSubject('maths5')" style="display:none;">📐 Maths</button>
   <button class="subj-btn on" data-subj="maths" onclick="setSubject('maths')">📐 Maths</button>
   <button class="subj-btn" data-subj="francais" onclick="setSubject('francais')">✍️ Français</button>
   <button class="subj-btn" data-subj="anglais" onclick="setSubject('anglais')">🇬🇧 Anglais</button>
@@ -1070,6 +1109,7 @@
   <script src="subject-francais.js"></script>
   <script src="subject-anglais.js"></script>
   <script src="subject-neerlandais.js"></script>
+  <script src="subject-maths5.js"></script>
   <script src="gestures.js"></script>
   <script src="bat.js"></script>
   <script src="shortcuts.js"></script>
